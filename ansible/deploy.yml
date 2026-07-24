@@ -1,0 +1,17 @@
+---
+# ansible/deploy.yml
+#
+# Top-level deployment playbook.
+# All tasks live inside the `deploy_app` role — this file only wires
+# hosts, privilege escalation, and the role together.
+#
+# Usage:
+#   ansible-playbook -i inventories/<env>/hosts.ini deploy.yml \
+#     --extra-vars "jar_source=<absolute-path-to-jar>"
+
+- name: Deploy demo-app to application servers
+  hosts: app
+  become: yes
+
+  roles:
+    - deploy_app

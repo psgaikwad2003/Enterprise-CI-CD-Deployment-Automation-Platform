@@ -1,0 +1,23 @@
+---
+# ansible/roles/deploy_app/defaults/main.yml
+#
+# Default variable values — lowest precedence in Ansible.
+# These act as safe fallbacks; any inventory group_vars or --extra-vars
+# will automatically override them.
+#
+# Variable reference:
+#   app_name      — used in file names and the systemd unit name
+#   deploy_dir    — base directory on the remote host
+#   jar_dest      — full path to the active JAR (derived from above)
+#   service_name  — systemd unit name (usually matches app_name)
+#   service_port  — HTTP port the app listens on (overridden per env)
+#   deploy_user   — OS user that owns the files and runs the service
+#   deploy_group  — OS group for the same
+
+app_name:     demo-app
+deploy_dir:   /opt/demo
+jar_dest:     "{{ deploy_dir }}/{{ app_name }}.jar"
+service_name: demo-app
+service_port: 8081
+deploy_user:  deploy
+deploy_group: deploy

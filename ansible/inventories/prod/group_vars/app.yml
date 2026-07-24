@@ -1,0 +1,4 @@
+---
+# ansible/inventories/prod/group_vars/app.yml
+
+service_port: 8080

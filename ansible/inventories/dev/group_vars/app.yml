@@ -1,0 +1,7 @@
+---
+# ansible/inventories/dev/group_vars/app.yml
+#
+# Variables applied to all hosts in the [app] group for the DEV environment.
+# These override role defaults (defaults/main.yml) automatically.
+
+service_port: 8081

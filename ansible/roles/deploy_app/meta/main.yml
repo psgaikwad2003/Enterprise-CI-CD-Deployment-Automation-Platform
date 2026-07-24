@@ -1,0 +1,11 @@
+galaxy_info:
+  author: your-github-username
+  description: Deploys a Spring Boot JAR as a systemd service with backup and health-check support
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy      # 22.04
+
+dependencies: []

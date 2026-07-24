@@ -1,0 +1,39 @@
+{# ansible/roles/deploy_app/templates/demo-app.service.j2 #}
+{#                                                                            #}
+{# Jinja2 template rendered by Ansible's `template` module.                  #}
+{# Every {{ variable }} is substituted with its Ansible value at deploy time. #}
+{# Change a variable in defaults/main.yml or group_vars — it flows here      #}
+{# automatically on the next playbook run.                                    #}
+
+[Unit]
+Description={{ app_name }} — Enterprise CI/CD Demo Service
+Documentation=https://github.com/<your-username>/enterprise-cicd-demo
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ deploy_user }}
+Group={{ deploy_group }}
+WorkingDirectory={{ deploy_dir }}
+
+ExecStart=/usr/bin/java \
+    -Xms256m \
+    -Xmx512m \
+    -jar {{ jar_dest }} \
+    --server.port={{ service_port }}
+
+# Restart automatically if the process exits unexpectedly
+Restart=on-failure
+RestartSec=10
+
+# Give the JVM up to 90 s to start before systemd marks it as failed
+TimeoutStartSec=90
+
+# Send stdout/stderr to the system journal (view with: journalctl -u {{ service_name }})
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier={{ service_name }}
+
+[Install]
+WantedBy=multi-user.target

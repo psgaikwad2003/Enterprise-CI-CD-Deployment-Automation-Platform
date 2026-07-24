@@ -1,0 +1,67 @@
+---
+# ansible/rollback.yml
+#
+# Standalone rollback playbook.
+# Finds the most recent timestamped backup in <deploy_dir>/backups/,
+# restores it to <deploy_dir>/<app_name>.jar, and restarts the service.
+#
+# Deliberately kept separate from deploy.yml — rollback is a different
+# operation (restore + restart, no build artifact) and should be simple
+# to read under pressure.
+#
+# Usage (manual):
+#   ansible-playbook -i inventories/<env>/hosts.ini rollback.yml
+#
+# Usage (automated by Jenkins on health-check failure):
+#   Called automatically from the Jenkinsfile try/catch block.
+
+- name: Roll back demo-app to previous version
+  hosts: app
+  become: yes
+
+  vars:
+    deploy_dir:   /opt/demo
+    app_name:     demo-app
+    jar_dest:     "{{ deploy_dir }}/{{ app_name }}.jar"
+    service_name: demo-app
+
+  tasks:
+
+    - name: Find all backup JARs
+      find:
+        paths:    "{{ deploy_dir }}/backups"
+        patterns: "{{ app_name }}-*.jar"
+      register: backups
+
+    - name: Fail fast if no backups are available
+      fail:
+        msg: >
+          No backups found in {{ deploy_dir }}/backups.
+          Nothing to roll back to — manual intervention required.
+      when: backups.matched == 0
+
+    - name: Identify the most recent backup (sort by mtime descending)
+      set_fact:
+        latest_backup: "{{ (backups.files | sort(attribute='mtime', reverse=true) | first).path }}"
+
+    - name: Show which backup will be restored
+      debug:
+        msg: "Rolling back to: {{ latest_backup }}"
+
+    - name: Restore the most recent backup JAR
+      copy:
+        src:        "{{ latest_backup }}"
+        dest:       "{{ jar_dest }}"
+        remote_src: yes
+        owner:      deploy
+        group:      deploy
+        mode:       '0644'
+      notify: restart demo-app
+
+  handlers:
+
+    - name: restart demo-app
+      systemd:
+        name:        "{{ service_name }}"
+        state:       restarted
+        daemon_reload: yes

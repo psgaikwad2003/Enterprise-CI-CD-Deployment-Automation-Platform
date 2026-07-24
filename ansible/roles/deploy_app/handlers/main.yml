@@ -1,0 +1,12 @@
+---
+# ansible/roles/deploy_app/handlers/main.yml
+#
+# Handlers fire once at the end of a play, only when notified by a task
+# that reported `changed: true`.  This means re-running the playbook
+# with an identical JAR will NOT restart a healthy service.
+
+- name: restart demo-app
+  systemd:
+    name:          "{{ service_name }}"
+    state:         restarted
+    daemon_reload: yes

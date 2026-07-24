@@ -1,0 +1,16 @@
+server:
+  port: 8081        # overridden per environment via Ansible group_vars → service_port
+
+spring:
+  application:
+    name: demo-app
+
+# Expose only the /actuator/health endpoint publicly
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always

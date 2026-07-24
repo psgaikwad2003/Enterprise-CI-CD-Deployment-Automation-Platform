@@ -1,0 +1,35 @@
+# ── Maven build output ─────────────────────────────────────────────────────
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ── IDE files ──────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# ── OS generated ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Ansible local cache ────────────────────────────────────────────────────
+ansible/.retry
+ansible/**/*.retry
+*.retry
+
+# ── Secrets — NEVER commit these ──────────────────────────────────────────
+*.pem
+*.key
+id_rsa
+id_ed25519
+**/secrets/**
+vault_pass.txt
+.ansible_vault_password
+
+# ── Vagrant (if used for local VM provisioning) ────────────────────────────
+.vagrant/
